@@ -1,0 +1,45 @@
+import networkx as nx
+from itertools import combinations
+
+def is_resolving_set(graph, node_set):
+    distance_vectors = {}
+    for node in graph.nodes:
+        distance_vector = tuple(nx.shortest_path_length(graph, source=node, target=target)
+                              for target in node_set)
+        if distance_vector in distance_vectors:
+            return False
+        distance_vectors[distance_vector] = node
+    return True
+
+def find_all_minimal_resolving_sets(graph):
+    nodes = list(graph.nodes)
+    n = len(nodes)
+    minimal_sets = []
+    min_size = n
+    for r in range(1, n + 1):
+        if minimal_sets and r > min_size:
+            break
+        for candidate in combinations(nodes, r):
+            if is_resolving_set(graph, candidate):
+                if r < min_size:
+                    minimal_sets = [candidate]
+                    min_size = r
+                elif r == min_size:
+                    minimal_sets.append(candidate)
+    return minimal_sets, min_size
+
+# Example [Tamoxifen]
+G = nx.Graph()
+edges = [(1,2),(2,3),(3,4),(4,5),(5,6),(6,7),(2,7),(5,8),(5,9),(9,10),
+(10,11),(11,12),(12,13),(6,12),(9,14),(14,15),(15,16),(16,17),(10,17),(16,21),
+(16,20),(17,18),(18,19),(19,20),(20,22),(22,23),(22,24),
+(20,25),(25,26),(26,27),(26,28)]
+G.add_edges_from(edges)
+
+# Find all minimal resolving sets
+minimal_sets, min_size = find_all_minimal_resolving_sets(G)
+print(f"Minimum resolving set size: {min_size}")
+#print(f"Number of minimal resolving sets: {len(minimal_sets)}")
+print("All minimal resolving sets:")
+for s in minimal_sets:
+    print(s)
